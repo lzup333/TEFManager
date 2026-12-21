@@ -34,6 +34,6 @@ class ModManager(loaderId: String) : BaseManager<ModItem>(
     ),
     ModItem.serializer()
 ) {
-    fun getSettingsStore(pkgId: String): ModSettingsStore =
-        ModSettingsStore(config.dir / "private" / pkgId)
+    override fun onReadMetadata(item: ModItem, keys: Set<String>): ModItem =
+        item.copy(usesRetiredSettings = "settings" in keys)
 }

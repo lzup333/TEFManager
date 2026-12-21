@@ -73,7 +73,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eternal.future.tefmanager.model.ModItem
 import eternal.future.tefmanager.strings.StringsResource.Strings
-import eternal.future.tefmanager.utils.addon.ModSettingsStore
 import eternal.future.tefmanager.utils.openUrl
 import eternal.future.tefmanager.utils.toFileUrlString
 import io.kamel.image.KamelImage
@@ -109,7 +108,6 @@ fun ModItemCard(
     mod: ModItem,
     enabled: Boolean = false,
     customIconPath: Path? = null,
-    settingsStore: ModSettingsStore? = null,
     hasUpdate: Boolean = false,
     onCheckUpdate: () -> Unit = {},
     onEnableChange: (Boolean) -> Unit = {},
@@ -573,8 +571,12 @@ fun ModItemCard(
                         )
                     }
 
-                    if (mod.settings.isNotEmpty() && settingsStore != null) {
-                        ModSettingsSection(mod, settingsStore)
+                    if (mod.shouldUpdateForRetiredSettings) {
+                        Text(
+                            "此 Mod 使用已停用的配置格式，请更新 Mod 或联系作者。",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
 
                     if (mod.features.isNotEmpty()) {

@@ -98,10 +98,9 @@ abstract class BaseManager<T>(
 
         val infoContent = zip.getInputStream(infoEntry).asSource().buffer().readUtf8()
 
-        val pkgId = json.parseToJsonElement(infoContent).jsonObject["pkgId"]?.jsonPrimitive?.content!!
-        val item = json.decodeFromString(serializer,
-            infoContent
-        )
+        val info = json.parseToJsonElement(infoContent).jsonObject
+        val pkgId = info["pkgId"]?.jsonPrimitive?.content!!
+        val item = onReadMetadata(json.decodeFromString(serializer, infoContent), info.keys)
 
         val targetEntry = zip.getEntry(targetFilePath)
         if (targetEntry == null) {
@@ -157,6 +156,8 @@ abstract class BaseManager<T>(
     }
 
     private fun getEnableFilePath(): Path = config.dir / "enables.txt"
+
+    protected open fun onReadMetadata(item: T, keys: Set<String>): T = item
 
     protected fun getPkgFilePath(pkgId: String): Path = config.dir / config.type.getPkgDirName() / (pkgId + if (config.type != AddonConfig.AddonType.Mod) ".tefpkg" else "")
 
